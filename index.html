@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>清和 &amp; 小满 · 日常手账</title>
+  <meta name="description" content="清和与小满的日常手账：在一起的时间、恋爱日记、照片相册与纪念日。">
+  <meta name="theme-color" content="#f5f0e6">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="回到首页">
+        <span class="brand-seal" aria-hidden="true">俩</span>
+        <span class="brand-text">
+          <span class="brand-name" data-site="title">清和 &amp; 小满</span>
+          <span class="brand-sub">DAILY NOTES</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#together">在一起</a>
+        <a href="#diary">时光</a>
+        <a href="#gallery">相册</a>
+        <a href="#dates">纪念日</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 封面 -->
+    <section class="hero" id="home">
+      <p class="hero-side" aria-hidden="true">二〇二二 —— 二〇二六 · 日常手账</p>
+      <div class="hero-inner">
+        <p class="hero-eyebrow">VOL. 04 · 二〇二六 · 冬</p>
+        <h1 class="hero-title">
+          <span data-site="nameA">清和</span><span class="hero-amp">&amp;</span><span data-site="nameB">小满</span>
+        </h1>
+        <p class="hero-sub">自 <span data-site="startCN">2022 年 5 月 20 日</span> · 在一起 <span id="heroDays">—</span> 天</p>
+        <p class="hero-tagline" data-site="tagline">把普通的日子，过成值得记下的日子。</p>
+        <a class="hero-scroll" href="#together">
+          <span class="hero-scroll-line" aria-hidden="true"></span>
+          往下翻，看看我们的日子
+        </a>
+        <figure class="hero-polaroid">
+          <span class="hero-tape" aria-hidden="true"></span>
+          <img src="assets/photos/photo-03-seaside.jpg" alt="海边的日落">
+          <figcaption>2022 · 海边的日落</figcaption>
+        </figure>
+        <div class="seal hero-seal" aria-hidden="true">
+          <span>岁</span><span>岁</span><span>年</span><span>年</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 在一起的时间 -->
+    <section class="section section--tint" id="together">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker">01 / Together</p>
+          <h2 class="section-title">在一起的时间</h2>
+          <p class="section-desc">每一秒都在往前走，还好身边的人是你</p>
+        </div>
+
+        <div class="timer reveal">
+          <div class="timer-days">
+            <span id="days">—</span>
+            <span class="unit">天</span>
+          </div>
+          <div class="timer-clock" aria-label="在一起的具体时间">
+            <span id="hh">--</span><span class="clock-unit">时</span><span id="mm">--</span><span class="clock-unit">分</span><span id="ss">--</span><span class="clock-unit">秒</span>
+          </div>
+          <p class="timer-since">自 <span data-site="startCN">2022 年 5 月 20 日</span> 起</p>
+        </div>
+
+        <div class="upcoming reveal">
+          <h3 class="upcoming-title">接下来的日子</h3>
+          <ul class="upcoming-list" id="upcomingList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 时光日记 -->
+    <section class="section" id="diary">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker">02 / Our Days</p>
+          <h2 class="section-title">时光<span class="dot">·</span>日记</h2>
+          <p class="section-desc">共 <span id="diaryCount">12</span> 篇手账，按时间慢慢翻</p>
+        </div>
+
+        <div class="diary-controls reveal">
+          <div class="chips" id="yearChips" role="group" aria-label="按年份筛选日记"></div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="diarySearch" placeholder="搜索标题、内容或标签" aria-label="搜索日记" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="timeline" id="timeline" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 03 相册 -->
+    <section class="section section--tint" id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker">03 / Moments</p>
+          <h2 class="section-title">相册<span class="dot">·</span>定格</h2>
+          <p class="section-desc">没有刻意摆拍，都是刚好被记住的瞬间</p>
+        </div>
+
+        <div class="chips gallery-chips reveal" id="galleryChips" role="group" aria-label="按分类筛选照片"></div>
+        <div class="gallery" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- 04 纪念日 -->
+    <section class="section" id="dates">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker">04 / Anniversaries</p>
+          <h2 class="section-title">纪念日<span class="dot">·</span>岁岁年年</h2>
+          <p class="section-desc">重要的日子会被自动记住，不用刻意想起</p>
+        </div>
+
+        <div class="dates-grid" id="datesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="seal footer-seal" aria-hidden="true">
+      <span>岁</span><span>岁</span><span>年</span><span>年</span>
+    </div>
+    <p class="footer-names"><span data-site="nameA">清和</span><span class="footer-amp">&amp;</span><span data-site="nameB">小满</span></p>
+    <p class="footer-quote">“<span data-site="tagline">把普通的日子，过成值得记下的日子。</span>”</p>
+    <div class="footer-bottom">
+      <span>© <span data-site="year">2026</span> 日常手账 · 自 <span data-site="startDot">2022.05.20</span></span>
+      <a href="#home">回到开头 ↑</a>
+    </div>
+  </footer>
+
+  <!-- 日记阅读弹窗 -->
+  <div class="modal" id="entryModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+      <button class="modal-close" type="button" data-close aria-label="关闭日记">×</button>
+      <div class="modal-scroll" id="entryModalScroll">
+        <p class="modal-date" id="entryModalDate"></p>
+        <div class="modal-headline">
+          <span class="mood-seal" id="entryModalMood"></span>
+          <h3 class="modal-title" id="entryModalTitle"></h3>
+        </div>
+        <div class="modal-tags" id="entryModalTags"></div>
+        <div class="modal-body" id="entryModalBody"></div>
+        <div class="modal-photos" id="entryModalPhotos"></div>
+        <p class="modal-end" id="entryModalEnd"></p>
+      </div>
+      <div class="modal-nav">
+        <button type="button" id="entryPrev" class="modal-nav-btn">← 更新的一篇</button>
+        <button type="button" id="entryNext" class="modal-nav-btn">更早的一篇 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相册大图 -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox-backdrop" data-lb-close></div>
+    <button class="lb-btn lb-close" type="button" data-lb-close aria-label="关闭大图">×</button>
+    <button class="lb-btn lb-prev" type="button" id="lbPrev" aria-label="上一张">←</button>
+    <button class="lb-btn lb-next" type="button" id="lbNext" aria-label="下一张">→</button>
+    <figure class="lb-figure">
+      <img id="lbImg" alt="">
+      <figcaption class="lb-caption"><span id="lbCaption"></span><span class="lb-meta" id="lbMeta"></span></figcaption>
+    </figure>
+    <span class="lb-counter" id="lbCounter"></span>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
