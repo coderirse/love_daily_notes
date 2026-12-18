@@ -2,6 +2,7 @@
   'use strict';
 
   var DATA = window.SITE_DATA;
+  var I18N = window.I18N || {};
   if (!DATA) return;
 
   /* ---------- 小工具 ---------- */
@@ -17,8 +18,51 @@
   }
 
   var DAY_MS = 86400000;
-  var WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+  /* ---------- 语言 ---------- */
+  var LANGS = ['zh', 'en', 'ja'];
+  var STORAGE_KEY = 'daily-notes-lang';
+
+  function detectLang() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && LANGS.indexOf(saved) !== -1) return saved;
+    } catch (e) { /* file:// 或隐私模式下可能不可用 */ }
+    var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'zh').toLowerCase();
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('en') === 0) return 'en';
+    return 'zh';
+  }
+  var lang = detectLang();
+
+  function dict() { return I18N[lang] || I18N.zh || {}; }
+
+  function T(key, vars) {
+    var val = dict()[key];
+    if (val === undefined) val = (I18N.zh || {})[key];
+    if (val === undefined) val = key;
+    val = String(val);
+    if (vars) {
+      val = val.replace(/\{(\w+)\}/g, function (m, k) {
+        return Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m;
+      });
+    }
+    return val;
+  }
+
+  function Larr(key) {
+    var v = dict()[key];
+    return Array.isArray(v) ? v : ((I18N.zh || {})[key] || []);
+  }
+
+  /* 内容字段：字符串直接返回，多语言对象按当前语言取，缺省回退中文 */
+  function pick(v) {
+    if (v == null) return '';
+    if (typeof v === 'string' || typeof v === 'number') return String(v);
+    return v[lang] || v.zh || v.en || v.ja || '';
+  }
+
+  /* ---------- 日期工具 ---------- */
   function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function parseYMD(str) {
     var p = String(str).split('-').map(Number);
@@ -26,32 +70,85 @@
     return null;
   }
   function diffDays(a, b) { return Math.round((startOfDay(a) - startOfDay(b)) / DAY_MS); }
-  function fmtCN(d) { return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
   function fmtDot(d) { return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); }
+  function fmtLong(d) {
+    var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    if (lang === 'en') return Larr('monthsShort')[m] + ' ' + day + ', ' + y;
+    if (lang === 'ja') return y + '年' + (m + 1) + '月' + day + '日';
+    return y + ' 年 ' + (m + 1) + ' 月 ' + day + ' 日';
+  }
+  function weekdayOf(d) { return Larr('weekdaysShort')[d.getDay()] || ''; }
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'];
+    var v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
 
-  /* ---------- 站点信息绑定 ---------- */
+  /* ---------- 站点信息 ---------- */
   var site = DATA.site || {};
   var start = parseYMD(site.startDate) || new Date(2022, 4, 20);
+  var names = site.names || ['LZC', 'LYQ'];
 
   function setText(sel, val) {
-    if (!val) return;
+    if (val === undefined || val === null) return;
     $$(sel).forEach(function (el) { el.textContent = val; });
   }
 
   function bindSite() {
-    if (site.title) document.title = site.title + (site.subtitle ? ' · ' + site.subtitle : '');
     setText('[data-site="title"]', site.title);
-    setText('[data-site="tagline"]', site.tagline);
-    setText('[data-site="nameA"]', site.names && site.names[0]);
-    setText('[data-site="nameB"]', site.names && site.names[1]);
-    setText('[data-site="startCN"]', fmtCN(start));
+    setText('[data-site="tagline"]', pick(site.tagline));
+    setText('[data-site="nameA"]', names[0]);
+    setText('[data-site="nameB"]', names[1]);
+    setText('[data-site="startYear"]', String(start.getFullYear()));
     setText('[data-site="startDot"]', fmtDot(start));
+    setText('[data-site="side"]', (site.title || '') + ' — DAILY NOTES');
     setText('[data-site="year"]', String(new Date().getFullYear()));
   }
-  bindSite();
+
+  function elapsedInfo() {
+    var now = new Date();
+    var elapsed = Math.max(0, now.getTime() - start.getTime());
+    var days = Math.floor(elapsed / DAY_MS);
+    var rem = elapsed % DAY_MS;
+    return {
+      days: days,
+      hh: Math.floor(rem / 3600000),
+      mm: Math.floor((rem % 3600000) / 60000),
+      ss: Math.floor((rem % 60000) / 1000)
+    };
+  }
+
+  function applyStaticText() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    $$('[data-i18n]').forEach(function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', T(el.getAttribute('data-i18n-placeholder'))); });
+    $$('[data-i18n-alt]').forEach(function (el) { el.setAttribute('alt', T(el.getAttribute('data-i18n-alt'))); });
+
+    document.title = site.title + ' · ' + T('meta.titleSuffix');
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', T('meta.desc'));
+
+    bindSite();
+
+    var heroSub = $('#heroSub');
+    if (heroSub) {
+      heroSub.innerHTML = T('hero.sub', {
+        date: fmtLong(start),
+        days: '<span id="heroDays">' + elapsedInfo().days + '</span>'
+      });
+    }
+    var timerSince = $('#timerSince');
+    if (timerSince) timerSince.textContent = T('timer.since', { date: fmtLong(start) });
+    var footerMeta = $('#footerMeta');
+    if (footerMeta) footerMeta.textContent = T('footer.meta', { year: new Date().getFullYear(), date: fmtDot(start) });
+
+    updateLangSwitch();
+  }
 
   /* ---------- 滚动入场 ---------- */
   var revealObserver = null;
+  var instantReveal = false;
   if ('IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver(function (entries, obs) {
       entries.forEach(function (en) {
@@ -66,28 +163,24 @@
     $$('.reveal', scope || document).forEach(function (el) {
       if (el.dataset.revealWatched) return;
       el.dataset.revealWatched = '1';
-      if (revealObserver) revealObserver.observe(el);
-      else el.classList.add('is-visible');
+      if (instantReveal || !revealObserver) { el.classList.add('is-visible'); return; }
+      revealObserver.observe(el);
     });
   }
 
   /* ---------- 在一起计时 ---------- */
-  var elDays = $('#days');
-  var elHeroDays = $('#heroDays');
-  var elHH = $('#hh');
-  var elMM = $('#mm');
-  var elSS = $('#ss');
-
   function updateClock() {
-    var now = new Date();
-    var elapsed = Math.max(0, now.getTime() - start.getTime());
-    var days = Math.floor(elapsed / DAY_MS);
-    var rem = elapsed % DAY_MS;
-    if (elDays) elDays.textContent = String(days);
-    if (elHeroDays) elHeroDays.textContent = String(days);
-    if (elHH) elHH.textContent = pad2(Math.floor(rem / 3600000));
-    if (elMM) elMM.textContent = pad2(Math.floor((rem % 3600000) / 60000));
-    if (elSS) elSS.textContent = pad2(Math.floor((rem % 60000) / 1000));
+    var info = elapsedInfo();
+    var d = $('#days');
+    if (d) d.textContent = String(info.days);
+    var hd = $('#heroDays');
+    if (hd) hd.textContent = String(info.days);
+    var hh = $('#hh');
+    if (hh) hh.textContent = pad2(info.hh);
+    var mm = $('#mm');
+    if (mm) mm.textContent = pad2(info.mm);
+    var ss = $('#ss');
+    if (ss) ss.textContent = pad2(info.ss);
   }
   updateClock();
   setInterval(updateClock, 1000);
@@ -127,6 +220,10 @@
     return info;
   }
 
+  function nthText(n) {
+    return T('anniv.nth', { n: n, ord: ordinal(n) });
+  }
+
   function renderUpcoming() {
     var list = $('#upcomingList');
     if (!list) return;
@@ -141,12 +238,12 @@
     list.innerHTML = items.map(function (x) {
       var i = x.info, it = x.item;
       var daysHtml = i.days === 0
-        ? '<span class="up-num is-text">今天</span>'
-        : '<span class="up-num">' + i.days + '</span><span class="up-unit">天后</span>';
-      var dateText = fmtDot(i.next || i.anchor) + (i.nth ? ' · 第 ' + i.nth + ' 个' : '');
+        ? '<span class="up-num is-text">' + T('common.today') + '</span>'
+        : '<span class="up-num">' + i.days + '</span><span class="up-unit">' + T('unit.daysAfter') + '</span>';
+      var dateText = fmtDot(i.next || i.anchor) + (i.nth ? ' · ' + nthText(i.nth) : '');
       return '<li class="upcoming-item">' +
         '<div class="up-days">' + daysHtml + '</div>' +
-        '<strong class="up-name">' + escapeHTML(it.title) + '</strong>' +
+        '<strong class="up-name">' + escapeHTML(pick(it.title)) + '</strong>' +
         '<span class="up-date">' + dateText + '</span>' +
       '</li>';
     }).join('');
@@ -167,18 +264,19 @@
 
     grid.innerHTML = items.map(function (x, idx) {
       var it = x.item, i = x.info;
-      var kindLabel = it.repeat === 'yearly' ? '每年' : '那一天';
+      var kindLabel = it.repeat === 'yearly' ? T('dates.yearly') : T('dates.once');
+      var nthSuffix = i.nth ? ' · ' + nthText(i.nth) : '';
       var target, big, statusClass = '';
       if (i.kind === 'past') {
-        target = '始于 ' + fmtDot(i.anchor);
-        big = '<span class="date-num">' + i.days + '</span><span class="date-unit">天前</span>';
+        target = T('dates.since', { date: fmtDot(i.anchor) });
+        big = '<span class="date-num">' + i.days + '</span><span class="date-unit">' + T('unit.daysAgo') + '</span>';
       } else if (i.days === 0) {
         statusClass = ' is-today';
-        target = fmtDot(i.next || i.anchor) + (i.nth ? ' · 第 ' + i.nth + ' 个' : '');
-        big = '<span class="date-num is-text">今天</span>';
+        target = fmtDot(i.next || i.anchor) + nthSuffix;
+        big = '<span class="date-num is-text">' + T('common.today') + '</span>';
       } else {
-        target = '下一次 ' + fmtDot(i.next || i.anchor) + (i.nth ? ' · 第 ' + i.nth + ' 个' : '');
-        big = '<span class="date-num">' + i.days + '</span><span class="date-unit">天后</span>';
+        target = T('dates.next', { date: fmtDot(i.next || i.anchor) }) + nthSuffix;
+        big = '<span class="date-num">' + i.days + '</span><span class="date-unit">' + T('unit.daysAfter') + '</span>';
       }
       var cls = 'date-card' + (it.major ? ' is-major' : '') + statusClass;
       return '<div class="date-cell reveal" style="--reveal-delay:' + Math.min(idx * 70, 350) + 'ms">' +
@@ -187,10 +285,10 @@
             '<span class="date-kind">' + kindLabel + '</span>' +
             '<span class="date-index">NO.' + pad2(idx + 1) + '</span>' +
           '</div>' +
-          '<h3 class="date-title">' + escapeHTML(it.title) + '</h3>' +
+          '<h3 class="date-title">' + escapeHTML(pick(it.title)) + '</h3>' +
           '<p class="date-target">' + target + '</p>' +
           '<div class="date-big">' + big + '</div>' +
-          '<p class="date-note">“' + escapeHTML(it.note || '') + '”</p>' +
+          '<p class="date-note">“' + escapeHTML(pick(it.note || '')) + '”</p>' +
         '</article>' +
       '</div>';
     }).join('');
@@ -199,12 +297,16 @@
 
   /* ---------- 照片数据 ---------- */
   var photos = (DATA.photos || []).map(function (p) {
+    var catKey = typeof p.category === 'string'
+      ? p.category
+      : ((p.category && p.category.zh) || (p.id + '-cat'));
     return {
       id: p.id,
       src: p.src,
       caption: p.caption,
       date: parseYMD(p.date) || new Date(),
-      category: p.category || '日常'
+      category: p.category,
+      catKey: catKey
     };
   });
   var photoById = {};
@@ -241,7 +343,7 @@
     wrap.innerHTML = ['all'].concat(years).map(function (y) {
       var active = diaryState.year === y;
       return '<button type="button" class="chip' + (active ? ' is-active' : '') + '" data-year="' + y + '" aria-pressed="' + active + '">' +
-        (y === 'all' ? '全部' : y) + '</button>';
+        (y === 'all' ? T('common.all') : y) + '</button>';
     }).join('');
   }
 
@@ -250,7 +352,7 @@
     return diary.filter(function (e) {
       if (diaryState.year !== 'all' && String(e.date.getFullYear()) !== diaryState.year) return false;
       if (!q) return true;
-      var hay = (e.title + ' ' + e.paragraphs.join(' ') + ' ' + e.tags.join(' ')).toLowerCase();
+      var hay = (pick(e.title) + ' ' + e.paragraphs.map(pick).join(' ') + ' ' + e.tags.map(pick).join(' ')).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
   }
@@ -258,16 +360,16 @@
   function renderTimeline() {
     if (!timelineEl) return;
     var list = getFilteredDiary();
-    var countEl = $('#diaryCount');
-    if (countEl) countEl.textContent = String(list.length);
+    var descEl = $('#diaryDesc');
+    if (descEl) descEl.textContent = T('journal.desc', { n: list.length });
 
     timelineEl.classList.toggle('is-empty', !list.length);
     if (!diary.length) {
-      timelineEl.innerHTML = '<p class="timeline-empty">还没有写下第一篇手账。<br>日子还长，慢慢来。</p>';
+      timelineEl.innerHTML = '<p class="timeline-empty">' + T('journal.emptyNone') + '</p>';
       return;
     }
     if (!list.length) {
-      timelineEl.innerHTML = '<p class="timeline-empty">没有找到相关的记录。<br>换个词，或者换一年再看看。</p>';
+      timelineEl.innerHTML = '<p class="timeline-empty">' + T('journal.emptySearch') + '</p>';
       return;
     }
 
@@ -279,13 +381,14 @@
         html += '<div class="year-divider"><span>' + y + '</span></div>';
         lastYear = y;
       }
+      var titleText = pick(e.title);
       var thumb = '';
       var firstPhoto = e.photos.length ? photoById[e.photos[0]] : null;
       if (firstPhoto) {
-        thumb = '<div class="entry-thumb"><img src="' + escapeHTML(firstPhoto.src) + '" alt="' + escapeHTML(firstPhoto.caption) + '" loading="lazy"></div>';
+        thumb = '<div class="entry-thumb"><img src="' + escapeHTML(firstPhoto.src) + '" alt="' + escapeHTML(pick(firstPhoto.caption)) + '" loading="lazy"></div>';
       }
       var tags = e.tags.map(function (t) {
-        return '<span class="entry-tag">#' + escapeHTML(t) + '</span>';
+        return '<span class="entry-tag">#' + escapeHTML(pick(t)) + '</span>';
       }).join('<span class="tag-dot" aria-hidden="true">·</span>');
 
       html += '<article class="entry reveal" data-id="' + escapeHTML(e.id) + '" style="--reveal-delay:' + Math.min(idx * 50, 250) + 'ms">' +
@@ -294,16 +397,16 @@
           '<span class="entry-ym">' + y + '.' + pad2(e.date.getMonth() + 1) + '</span>' +
         '</div>' +
         '<div class="entry-axis" aria-hidden="true"><span class="entry-dot"></span></div>' +
-        '<div class="entry-card" role="button" tabindex="0" aria-label="阅读日记：' + escapeHTML(e.title) + '">' +
+        '<div class="entry-card" role="button" tabindex="0" aria-label="' + escapeHTML(T('journal.entryAria', { title: titleText })) + '">' +
           '<div class="entry-main">' +
             '<div class="entry-meta">' +
-              '<span class="mood-seal">' + escapeHTML(e.mood) + '</span>' +
-              '<span class="entry-weekday">' + WEEKDAYS[e.date.getDay()] + '</span>' +
+              '<span class="mood-seal">' + escapeHTML(pick(e.mood)) + '</span>' +
+              '<span class="entry-weekday">' + weekdayOf(e.date) + '</span>' +
               '<span class="entry-tags">' + tags + '</span>' +
             '</div>' +
-            '<h3 class="entry-title">' + escapeHTML(e.title) + '</h3>' +
-            '<p class="entry-excerpt">' + escapeHTML(e.paragraphs[0] || '') + '</p>' +
-            '<span class="entry-more">翻开这一页<span class="arrow" aria-hidden="true">→</span></span>' +
+            '<h3 class="entry-title">' + escapeHTML(titleText) + '</h3>' +
+            '<p class="entry-excerpt">' + escapeHTML(pick(e.paragraphs[0] || '')) + '</p>' +
+            '<span class="entry-more">' + T('journal.read') + '<span class="arrow" aria-hidden="true">→</span></span>' +
           '</div>' +
           thumb +
         '</div>' +
@@ -363,24 +466,25 @@
     var e = diariesById[id];
     if (!e || !entryModal) return;
 
-    $('#entryModalDate').textContent = fmtCN(e.date) + ' · ' + WEEKDAYS[e.date.getDay()];
-    $('#entryModalMood').textContent = e.mood;
-    $('#entryModalTitle').textContent = e.title;
+    $('#entryModalDate').textContent = fmtLong(e.date) + ' · ' + weekdayOf(e.date);
+    $('#entryModalMood').textContent = pick(e.mood);
+    $('#entryModalTitle').textContent = pick(e.title);
     $('#entryModalTags').innerHTML = e.tags.map(function (t) {
-      return '<span>#' + escapeHTML(t) + '</span>';
+      return '<span>#' + escapeHTML(pick(t)) + '</span>';
     }).join('');
     $('#entryModalBody').innerHTML = e.paragraphs.map(function (p) {
-      return '<p>' + escapeHTML(p) + '</p>';
+      return '<p>' + escapeHTML(pick(p)) + '</p>';
     }).join('');
     $('#entryModalPhotos').innerHTML = e.photos.map(function (pid) {
       var p = photoById[pid];
       if (!p) return '';
+      var cap = pick(p.caption);
       return '<figure>' +
-        '<img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(p.caption) + '" loading="lazy">' +
-        '<figcaption>' + escapeHTML(p.caption) + ' · ' + fmtDot(p.date) + '</figcaption>' +
+        '<img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(cap) + '" loading="lazy">' +
+        '<figcaption>' + escapeHTML(cap) + ' · ' + fmtDot(p.date) + '</figcaption>' +
       '</figure>';
     }).join('');
-    $('#entryModalEnd').textContent = '— 写于 ' + fmtCN(e.date);
+    $('#entryModalEnd').textContent = T('journal.writtenOn', { date: fmtLong(e.date) });
 
     var idx = diary.findIndex(function (x) { return x.id === id; });
     var newer = idx > 0 ? diary[idx - 1] : null;
@@ -443,24 +547,29 @@
   /* ---------- 相册 ---------- */
   var galleryGrid = $('#galleryGrid');
   var galleryChipsEl = $('#galleryChips');
-  var galleryState = { category: '全部' };
+  var galleryState = { category: 'all' };
+
+  function getCategories() {
+    var cats = [{ key: 'all', label: T('common.all') }];
+    photos.forEach(function (p) {
+      var exists = cats.some(function (c) { return c.key === p.catKey; });
+      if (!exists) cats.push({ key: p.catKey, label: pick(p.category) });
+    });
+    return cats;
+  }
 
   function renderGalleryChips() {
     if (!galleryChipsEl) return;
-    var cats = ['全部'];
-    photos.forEach(function (p) {
-      if (cats.indexOf(p.category) === -1) cats.push(p.category);
-    });
-    galleryChipsEl.innerHTML = cats.map(function (c) {
-      var active = galleryState.category === c;
-      return '<button type="button" class="chip' + (active ? ' is-active' : '') + '" data-cat="' + escapeHTML(c) + '" aria-pressed="' + active + '">' +
-        escapeHTML(c) + '</button>';
+    galleryChipsEl.innerHTML = getCategories().map(function (c) {
+      var active = galleryState.category === c.key;
+      return '<button type="button" class="chip' + (active ? ' is-active' : '') + '" data-cat="' + escapeHTML(c.key) + '" aria-pressed="' + active + '">' +
+        escapeHTML(c.label) + '</button>';
     }).join('');
   }
 
   function currentGalleryPhotos() {
     return photos.filter(function (p) {
-      return galleryState.category === '全部' || p.category === galleryState.category;
+      return galleryState.category === 'all' || p.catKey === galleryState.category;
     });
   }
 
@@ -468,12 +577,13 @@
     if (!galleryGrid) return;
     var list = currentGalleryPhotos();
     galleryGrid.innerHTML = list.map(function (p, idx) {
+      var cap = pick(p.caption);
       return '<div class="shot-wrap reveal" style="--reveal-delay:' + Math.min(idx * 45, 270) + 'ms">' +
-        '<figure class="shot" role="button" tabindex="0" data-id="' + escapeHTML(p.id) + '" aria-label="查看大图：' + escapeHTML(p.caption) + '">' +
+        '<figure class="shot" role="button" tabindex="0" data-id="' + escapeHTML(p.id) + '" aria-label="' + escapeHTML(T('gallery.shotAria', { caption: cap })) + '">' +
           '<span class="shot-tape" aria-hidden="true"></span>' +
-          '<div class="shot-frame"><img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(p.caption) + '" loading="lazy"></div>' +
+          '<div class="shot-frame"><img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(cap) + '" loading="lazy"></div>' +
           '<figcaption>' +
-            '<span class="shot-caption">' + escapeHTML(p.caption) + '</span>' +
+            '<span class="shot-caption">' + escapeHTML(cap) + '</span>' +
             '<span class="shot-date">' + fmtDot(p.date) + '</span>' +
           '</figcaption>' +
         '</figure>' +
@@ -516,10 +626,11 @@
   function renderLightbox() {
     var p = lbList[lbIndex];
     if (!p) return;
+    var cap = pick(p.caption);
     var img = $('#lbImg');
-    if (img) { img.src = p.src; img.alt = p.caption; }
-    setText('#lbCaption', p.caption);
-    setText('#lbMeta', fmtDot(p.date) + ' · ' + p.category);
+    if (img) { img.src = p.src; img.alt = cap; }
+    setText('#lbCaption', cap);
+    setText('#lbMeta', fmtDot(p.date) + ' · ' + pick(p.category));
     setText('#lbCounter', (lbIndex + 1) + ' / ' + lbList.length);
     var prev = $('#lbPrev');
     var next = $('#lbNext');
@@ -636,7 +747,42 @@
     spySections.forEach(function (s) { spy.observe(s); });
   }
 
+  /* ---------- 语言切换 ---------- */
+  function updateLangSwitch() {
+    $$('.lang-switch button').forEach(function (btn) {
+      var active = btn.getAttribute('data-lang') === lang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setLang(next) {
+    if (LANGS.indexOf(next) === -1 || next === lang) return;
+    lang = next;
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    instantReveal = true;
+    applyStaticText();
+    updateClock();
+    renderUpcoming();
+    renderDates();
+    renderYearChips();
+    renderTimeline();
+    renderGalleryChips();
+    renderGallery();
+    instantReveal = false;
+  }
+
+  var langSwitchEl = $('.lang-switch');
+  if (langSwitchEl) {
+    langSwitchEl.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-lang]');
+      if (btn) setLang(btn.getAttribute('data-lang'));
+    });
+  }
+
   /* ---------- 启动 ---------- */
+  applyStaticText();
+  updateClock();
   renderUpcoming();
   renderDates();
   renderYearChips();
