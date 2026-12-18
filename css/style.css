@@ -641,6 +641,7 @@ h1, h2, h3, p { margin: 0; }
   width: 1px;
   background: var(--line);
 }
+.timeline.is-empty::before { display: none; }
 .year-divider {
   position: relative;
   z-index: 1;

@@ -261,6 +261,11 @@
     var countEl = $('#diaryCount');
     if (countEl) countEl.textContent = String(list.length);
 
+    timelineEl.classList.toggle('is-empty', !list.length);
+    if (!diary.length) {
+      timelineEl.innerHTML = '<p class="timeline-empty">还没有写下第一篇手账。<br>日子还长，慢慢来。</p>';
+      return;
+    }
     if (!list.length) {
       timelineEl.innerHTML = '<p class="timeline-empty">没有找到相关的记录。<br>换个词，或者换一年再看看。</p>';
       return;
@@ -638,5 +643,7 @@
   renderTimeline();
   renderGalleryChips();
   renderGallery();
+  var diaryControlsEl = $('.diary-controls');
+  if (diaryControlsEl && !diary.length) diaryControlsEl.style.display = 'none';
   watchReveal(document);
 })();
