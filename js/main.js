@@ -297,21 +297,34 @@
   }
 
   /* ---------- 照片数据 ---------- */
+  var photoCategories = (DATA.photoCategories || []).map(function (c) {
+    return { key: String(c.key), label: c.label || c.key };
+  });
+
   var photos = (DATA.photos || []).map(function (p) {
-    var catKey = typeof p.category === 'string'
-      ? p.category
-      : ((p.category && p.category.zh) || (p.id + '-cat'));
     return {
       id: p.id,
       src: p.src,
       caption: p.caption,
       date: parseYMD(p.date) || new Date(),
-      category: p.category,
-      catKey: catKey,
+      catKey: String(p.category || ''),
       location: p.location || '',
       coords: p.coords || ''
     };
   });
+
+  // 数据里如果出现没登记过的分类 key，也自动补一个分类
+  photos.forEach(function (p) {
+    if (!p.catKey) return;
+    var exists = photoCategories.some(function (c) { return c.key === p.catKey; });
+    if (!exists) photoCategories.push({ key: p.catKey, label: p.catKey });
+  });
+
+  function categoryLabel(key) {
+    var hit = photoCategories.filter(function (c) { return c.key === key; })[0];
+    return hit ? pick(hit.label) : String(key || '');
+  }
+
   var photoById = {};
   photos.forEach(function (p) { photoById[p.id] = p; });
 
@@ -555,9 +568,8 @@
 
   function getCategories() {
     var cats = [{ key: 'all', label: T('common.all') }];
-    photos.forEach(function (p) {
-      var exists = cats.some(function (c) { return c.key === p.catKey; });
-      if (!exists) cats.push({ key: p.catKey, label: pick(p.category) });
+    photoCategories.forEach(function (c) {
+      cats.push({ key: c.key, label: pick(c.label) });
     });
     return cats;
   }
@@ -580,6 +592,10 @@
   function renderGallery() {
     if (!galleryGrid) return;
     var list = currentGalleryPhotos();
+    if (!list.length) {
+      galleryGrid.innerHTML = '<p class="gallery-empty">' + T('gallery.emptyCat') + '</p>';
+      return;
+    }
     galleryGrid.innerHTML = list.map(function (p, idx) {
       var cap = pick(p.caption);
       var loc = pick(p.location);
@@ -639,7 +655,7 @@
     var img = $('#lbImg');
     if (img) { img.src = p.src; img.alt = cap; }
     setText('#lbCaption', cap);
-    setText('#lbMeta', (loc ? loc + ' · ' : '') + fmtDot(p.date) + ' · ' + pick(p.category));
+    setText('#lbMeta', (loc ? loc + ' · ' : '') + fmtDot(p.date) + ' · ' + categoryLabel(p.catKey));
     setText('#lbCounter', (lbIndex + 1) + ' / ' + lbList.length);
     var prev = $('#lbPrev');
     var next = $('#lbNext');

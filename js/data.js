@@ -14,10 +14,11 @@
  * diary[]             日记：mood 是单字心情，tags 是标签，
  *                     photos 填 photos 里的 id，paragraphs 是正文段落
  *                     （这些字段同样支持 { zh, en, ja } 多语言写法）
+ * photoCategories[]   相册分类（按照片主体）：key 给 photos[].category 用，label 支持多语言
  * photos[]            相册与日记配图：src 指向 assets/photos/ 下的图片；
  *                     date 取自照片 EXIF 拍摄日期；
- *                     location 是拍摄地点（按 EXIF 的 GPS 坐标反查），coords 是原始经纬度；
- *                     category 是相册分类（分类按钮自动生成）
+ *                     category 填 photoCategories 里的 key（scenery 风景 / together 合照 / screenshot 截图）；
+ *                     location 是拍摄地点（按 EXIF 的 GPS 坐标反查），coords 是原始经纬度
  * ============================================================ */
 window.SITE_DATA = {
   site: {
@@ -78,6 +79,13 @@ window.SITE_DATA = {
   // }
   diary: [],
 
+  // 相册分类（按照片主体）：新增照片时把 photos[].category 填成这里的 key
+  photoCategories: [
+    { key: "scenery", label: { zh: "风景", en: "Scenery", ja: "風景" } },
+    { key: "together", label: { zh: "合照", en: "Us Together", ja: "ツーショット" } },
+    { key: "screenshot", label: { zh: "截图", en: "Screenshots", ja: "スクリーンショット" } }
+  ],
+
   photos: [
     {
       id: "snow-window-03",
@@ -88,7 +96,7 @@ window.SITE_DATA = {
         ja: "赤煉瓦の校舎、松、そして遠くの塔"
       },
       date: "2026-12-06",
-      category: { zh: "窗外", en: "Window", ja: "窓の外" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.993136, 116.341650"
     },
@@ -101,7 +109,7 @@ window.SITE_DATA = {
         ja: "降りしきる雪、ランプにも雪が積もる"
       },
       date: "2026-12-06",
-      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.988539, 116.347903"
     },
@@ -114,7 +122,7 @@ window.SITE_DATA = {
         ja: "窓の外、駐輪場も屋根も雪化粧"
       },
       date: "2026-12-06",
-      category: { zh: "窗外", en: "Window", ja: "窓の外" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.993231, 116.341358"
     },
@@ -127,7 +135,7 @@ window.SITE_DATA = {
         ja: "夕暮れ、雪の上に足あとが増える"
       },
       date: "2026-12-06",
-      category: { zh: "暮色", en: "Dusk", ja: "夕暮れ" },
+      category: "scenery",
       location: { zh: "北京 · 中关村", en: "Zhongguancun, Beijing", ja: "北京・中関村" },
       coords: "39.978039, 116.326392"
     },
@@ -140,7 +148,7 @@ window.SITE_DATA = {
         ja: "雪が強まって、建物がかすんでいく"
       },
       date: "2026-12-06",
-      category: { zh: "窗外", en: "Window", ja: "窓の外" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.993136, 116.341650"
     },
@@ -153,7 +161,7 @@ window.SITE_DATA = {
         ja: "雪の庭、松の枝も真っ白に"
       },
       date: "2026-12-06",
-      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.988539, 116.347903"
     },
@@ -166,7 +174,7 @@ window.SITE_DATA = {
         ja: "翌朝、枝いっぱいの雪"
       },
       date: "2026-12-07",
-      category: { zh: "清晨", en: "Morning", ja: "朝" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.989656, 116.350006"
     },
@@ -179,7 +187,7 @@ window.SITE_DATA = {
         ja: "木の下から見る雪、芝生にうっすら白"
       },
       date: "2026-12-06",
-      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.988539, 116.347903"
     },
@@ -192,7 +200,7 @@ window.SITE_DATA = {
         ja: "雪の幕の向こうの木々と建物"
       },
       date: "2026-12-06",
-      category: { zh: "窗外", en: "Window", ja: "窓の外" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.993136, 116.341650"
     },
@@ -205,7 +213,7 @@ window.SITE_DATA = {
         ja: "夜が更けて、街灯がひとつずつ灯る"
       },
       date: "2026-12-06",
-      category: { zh: "暮色", en: "Dusk", ja: "夕暮れ" },
+      category: "scenery",
       location: { zh: "北京 · 中关村", en: "Zhongguancun, Beijing", ja: "北京・中関村" },
       coords: "39.978039, 116.326392"
     },
@@ -218,7 +226,7 @@ window.SITE_DATA = {
         ja: "同じ窓、1秒後のもう一枚"
       },
       date: "2026-12-06",
-      category: { zh: "窗外", en: "Window", ja: "窓の外" },
+      category: "scenery",
       location: { zh: "北京 · 学院路", en: "Xueyuan Road, Beijing", ja: "北京・学院路" },
       coords: "39.993136, 116.341650"
     }
