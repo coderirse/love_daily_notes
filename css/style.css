@@ -965,8 +965,7 @@ h1, h2, h3, p { margin: 0; }
 .shot-wrap:nth-child(even) .shot-tape { transform: translateX(-50%) rotate(2.5deg); }
 .shot figcaption {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 8px;
   padding: 12px 4px 14px;
 }
@@ -976,6 +975,29 @@ h1, h2, h3, p { margin: 0; }
   line-height: 1.5;
   letter-spacing: .02em;
   color: var(--ink);
+}
+.shot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.shot-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-family: var(--note);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+}
+.shot-loc svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  opacity: .65;
 }
 .shot-date {
   flex: none;

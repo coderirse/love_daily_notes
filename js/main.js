@@ -18,6 +18,7 @@
   }
 
   var DAY_MS = 86400000;
+  var PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>';
 
   /* ---------- 语言 ---------- */
   var LANGS = ['zh', 'en', 'ja'];
@@ -306,7 +307,9 @@
       caption: p.caption,
       date: parseYMD(p.date) || new Date(),
       category: p.category,
-      catKey: catKey
+      catKey: catKey,
+      location: p.location || '',
+      coords: p.coords || ''
     };
   });
   var photoById = {};
@@ -479,9 +482,10 @@
       var p = photoById[pid];
       if (!p) return '';
       var cap = pick(p.caption);
+      var loc = pick(p.location);
       return '<figure>' +
         '<img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(cap) + '" loading="lazy">' +
-        '<figcaption>' + escapeHTML(cap) + ' · ' + fmtDot(p.date) + '</figcaption>' +
+        '<figcaption>' + escapeHTML(cap) + ' · ' + fmtDot(p.date) + (loc ? ' · ' + escapeHTML(loc) : '') + '</figcaption>' +
       '</figure>';
     }).join('');
     $('#entryModalEnd').textContent = T('journal.writtenOn', { date: fmtLong(e.date) });
@@ -578,13 +582,17 @@
     var list = currentGalleryPhotos();
     galleryGrid.innerHTML = list.map(function (p, idx) {
       var cap = pick(p.caption);
+      var loc = pick(p.location);
       return '<div class="shot-wrap reveal" style="--reveal-delay:' + Math.min(idx * 45, 270) + 'ms">' +
         '<figure class="shot" role="button" tabindex="0" data-id="' + escapeHTML(p.id) + '" aria-label="' + escapeHTML(T('gallery.shotAria', { caption: cap })) + '">' +
           '<span class="shot-tape" aria-hidden="true"></span>' +
           '<div class="shot-frame"><img src="' + escapeHTML(p.src) + '" alt="' + escapeHTML(cap) + '" loading="lazy"></div>' +
           '<figcaption>' +
             '<span class="shot-caption">' + escapeHTML(cap) + '</span>' +
-            '<span class="shot-date">' + fmtDot(p.date) + '</span>' +
+            '<span class="shot-meta">' +
+              (loc ? '<span class="shot-loc">' + PIN_SVG + escapeHTML(loc) + '</span>' : '<span></span>') +
+              '<span class="shot-date">' + fmtDot(p.date) + '</span>' +
+            '</span>' +
           '</figcaption>' +
         '</figure>' +
       '</div>';
@@ -627,10 +635,11 @@
     var p = lbList[lbIndex];
     if (!p) return;
     var cap = pick(p.caption);
+    var loc = pick(p.location);
     var img = $('#lbImg');
     if (img) { img.src = p.src; img.alt = cap; }
     setText('#lbCaption', cap);
-    setText('#lbMeta', fmtDot(p.date) + ' · ' + pick(p.category));
+    setText('#lbMeta', (loc ? loc + ' · ' : '') + fmtDot(p.date) + ' · ' + pick(p.category));
     setText('#lbCounter', (lbIndex + 1) + ' / ' + lbList.length);
     var prev = $('#lbPrev');
     var next = $('#lbNext');
