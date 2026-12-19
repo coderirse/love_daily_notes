@@ -16,7 +16,7 @@ window.I18N = {
     'hero.eyebrow': 'VOL. 01 · 2026 · 冬',
     'hero.sub': '自 {date} · 在一起 {days} 天',
     'hero.scroll': '向下滚动，慢慢看',
-    'hero.photoCaption': '海边的日落',
+    'hero.photoCaption': '傍晚，雪地上的脚印',
 
     'together.title': '在一起的时间',
     'together.desc': '从这一天开始算起。',
@@ -84,7 +84,7 @@ window.I18N = {
     'hero.eyebrow': 'VOL. 01 — WINTER 2026',
     'hero.sub': 'Since {date} · {days} days together',
     'hero.scroll': 'Scroll down, take your time',
-    'hero.photoCaption': 'Sunset by the sea',
+    'hero.photoCaption': 'Footprints in the evening snow',
 
     'together.title': 'Time Together',
     'together.desc': 'Counting from day one.',
@@ -152,7 +152,7 @@ window.I18N = {
     'hero.eyebrow': 'VOL. 01 — 2026 冬',
     'hero.sub': '{date}から · 付き合って{days}日',
     'hero.scroll': 'ゆっくりスクロール',
-    'hero.photoCaption': '海辺の夕暮れ',
+    'hero.photoCaption': '夕暮れの雪、足あと',
 
     'together.title': 'ふたりの時間',
     'together.desc': 'この日から、ふたりの時間。',

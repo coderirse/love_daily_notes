@@ -15,7 +15,7 @@
  *                     photos 填 photos 里的 id，paragraphs 是正文段落
  *                     （这些字段同样支持 { zh, en, ja } 多语言写法）
  * photos[]            相册与日记配图：src 指向 assets/photos/ 下的图片，
- *                     category 是相册分类（分类按钮自动生成）
+ *                     date 取自照片 EXIF 拍摄日期，category 是相册分类（分类按钮自动生成）
  * ============================================================ */
 window.SITE_DATA = {
   site: {
@@ -71,110 +71,132 @@ window.SITE_DATA = {
   //   title: { zh: "小标题", en: "Title", ja: "タイトル" },
   //   mood: "晴",
   //   tags: ["日常"],
-  //   photos: ["photo-01-bookshop"],
+  //   photos: ["snow-garden-03"],
   //   paragraphs: ["第一段……", "第二段……"]
   // }
   diary: [],
 
   photos: [
     {
-      id: "photo-03-seaside",
-      src: "assets/photos/photo-03-seaside.jpg",
+      id: "snow-window-03",
+      src: "assets/photos/snow-window-03.jpg",
       caption: {
-        zh: "海边日落，两串并排的脚印",
-        en: "Sunset by the sea, two trails of footprints",
-        ja: "海辺の夕暮れ、並んだふたつの足あと"
+        zh: "红砖楼、松树和远处的塔",
+        en: "Red-brick halls, pines and a distant tower",
+        ja: "赤煉瓦の校舎、松、そして遠くの塔"
       },
-      date: "2022-10-03",
-      category: { zh: "旅途", en: "Travel", ja: "旅" }
+      date: "2026-12-06",
+      category: { zh: "窗外", en: "Window", ja: "窓の外" }
     },
     {
-      id: "photo-01-bookshop",
-      src: "assets/photos/photo-01-bookshop.jpg",
+      id: "snow-garden-03",
+      src: "assets/photos/snow-garden-03.jpg",
       caption: {
-        zh: "旧书店的午后，一杯茶和几本旧书",
-        en: "An afternoon in a secondhand bookshop — tea and old books",
-        ja: "古書店の午後、一杯のお茶と古い本"
+        zh: "雪越下越密，灯柱也积了雪",
+        en: "Snow thickening — even the lamppost turns white",
+        ja: "降りしきる雪、ランプにも雪が積もる"
       },
-      date: "2022-05-20",
-      category: { zh: "日常", en: "Everyday", ja: "日常" }
+      date: "2026-12-06",
+      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" }
     },
     {
-      id: "photo-05-ginkgo",
-      src: "assets/photos/photo-05-ginkgo.jpg",
+      id: "snow-window-01",
+      src: "assets/photos/snow-window-01.jpg",
       caption: {
-        zh: "银杏落满的小路",
-        en: "A path covered in ginkgo leaves",
-        ja: "銀杏の落ち葉が敷きつめた小道"
+        zh: "窗外，雪落满了车棚和屋顶",
+        en: "Outside the window, snow on the bike shed and rooftops",
+        ja: "窓の外、駐輪場も屋根も雪化粧"
       },
-      date: "2024-10-26",
-      category: { zh: "四季", en: "Seasons", ja: "四季" }
+      date: "2026-12-06",
+      category: { zh: "窗外", en: "Window", ja: "窓の外" }
     },
     {
-      id: "photo-04-cake",
-      src: "assets/photos/photo-04-cake.jpg",
+      id: "snow-dusk-01",
+      src: "assets/photos/snow-dusk-01.jpg",
       caption: {
-        zh: "只插了一根蜡烛的小蛋糕",
-        en: "A small cake with a single candle",
-        ja: "ろうそく一本だけの小さなケーキ"
+        zh: "傍晚，雪地上多了几串脚印",
+        en: "Evening — a few trails of footprints on the snow",
+        ja: "夕暮れ、雪の上に足あとが増える"
       },
-      date: "2023-01-06",
-      category: { zh: "纪念日", en: "Milestones", ja: "記念日" }
+      date: "2026-12-06",
+      category: { zh: "暮色", en: "Dusk", ja: "夕暮れ" }
     },
     {
-      id: "photo-08-trainwindow",
-      src: "assets/photos/photo-08-trainwindow.jpg",
+      id: "snow-window-02",
+      src: "assets/photos/snow-window-02.jpg",
       caption: {
-        zh: "慢车窗外，稻田和远山",
-        en: "Rice fields and distant hills from a slow train",
-        ja: "鈍行の窓の外、田んぼと遠い山"
+        zh: "雪越下越大，楼群慢慢模糊",
+        en: "Snow falling harder, the buildings fading out",
+        ja: "雪が強まって、建物がかすんでいく"
       },
-      date: "2025-05-20",
-      category: { zh: "旅途", en: "Travel", ja: "旅" }
+      date: "2026-12-06",
+      category: { zh: "窗外", en: "Window", ja: "窓の外" }
     },
     {
-      id: "photo-02-kitchen",
-      src: "assets/photos/photo-02-kitchen.jpg",
+      id: "snow-garden-01",
+      src: "assets/photos/snow-garden-01.jpg",
       caption: {
-        zh: "第一次一起做饭，两碗面",
-        en: "Our first time cooking together — two bowls of noodles",
-        ja: "はじめて一緒に作った、二杯の麺"
+        zh: "雪后的园子，松枝都白了",
+        en: "After the snow — pines turned white",
+        ja: "雪の庭、松の枝も真っ白に"
       },
-      date: "2022-08-14",
-      category: { zh: "日常", en: "Everyday", ja: "日常" }
+      date: "2026-12-06",
+      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" }
     },
     {
-      id: "photo-09-snowlamp",
-      src: "assets/photos/photo-09-snowlamp.jpg",
+      id: "snow-morning-01",
+      src: "assets/photos/snow-morning-01.jpg",
       caption: {
-        zh: "今年第一场雪，路灯下",
-        en: "First snow of the year, under the streetlamp",
-        ja: "今年はじめての雪、街灯の下"
+        zh: "第二天清晨，枝头挂满了雪",
+        en: "The next morning, branches full of snow",
+        ja: "翌朝、枝いっぱいの雪"
       },
-      date: "2026-12-12",
-      category: { zh: "四季", en: "Seasons", ja: "四季" }
+      date: "2026-12-07",
+      category: { zh: "清晨", en: "Morning", ja: "朝" }
     },
     {
-      id: "photo-06-chestnuts",
-      src: "assets/photos/photo-06-chestnuts.jpg",
+      id: "snow-garden-02",
+      src: "assets/photos/snow-garden-02.jpg",
       caption: {
-        zh: "冬至的糖炒栗子",
-        en: "Roasted chestnuts on the shortest day",
-        ja: "冬至の焼き栗"
+        zh: "树下看雪，草地上一层薄白",
+        en: "Snow from under the trees, a thin white on the lawn",
+        ja: "木の下から見る雪、芝生にうっすら白"
       },
-      date: "2023-12-22",
-      category: { zh: "日常", en: "Everyday", ja: "日常" }
+      date: "2026-12-06",
+      category: { zh: "雪中", en: "In the Snow", ja: "雪の中" }
     },
     {
-      id: "photo-07-rainwindow",
-      src: "assets/photos/photo-07-rainwindow.jpg",
+      id: "snow-window-04",
+      src: "assets/photos/snow-window-04.jpg",
       caption: {
-        zh: "雨天在家，茶凉了雨没停",
-        en: "A rainy day in — tea gone cold, rain still falling",
-        ja: "雨の日は家で。お茶は冷めて、雨はまだ降る"
+        zh: "雪幕里的树影和楼影",
+        en: "Tree shadows and buildings behind the curtain of snow",
+        ja: "雪の幕の向こうの木々と建物"
       },
-      date: "2026-05-20",
-      category: { zh: "日常", en: "Everyday", ja: "日常" }
+      date: "2026-12-06",
+      category: { zh: "窗外", en: "Window", ja: "窓の外" }
+    },
+    {
+      id: "snow-dusk-02",
+      src: "assets/photos/snow-dusk-02.jpg",
+      caption: {
+        zh: "夜色落下来，路灯一盏盏亮了",
+        en: "Night falls, the lamps come on one by one",
+        ja: "夜が更けて、街灯がひとつずつ灯る"
+      },
+      date: "2026-12-06",
+      category: { zh: "暮色", en: "Dusk", ja: "夕暮れ" }
+    },
+    {
+      id: "snow-window-05",
+      src: "assets/photos/snow-window-05.jpg",
+      caption: {
+        zh: "同一扇窗，一秒后又按了一次快门",
+        en: "The same window, one second later",
+        ja: "同じ窓、1秒後のもう一枚"
+      },
+      date: "2026-12-06",
+      category: { zh: "窗外", en: "Window", ja: "窓の外" }
     }
   ]
 };
